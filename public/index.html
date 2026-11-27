@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>St James school calendar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f1;color:#16382e;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:38rem;margin:clamp(1rem,8vh,5rem) auto;padding:clamp(1.25rem,5vw,2.5rem);background:white;border:1px solid #cad9cf;border-radius:1.1rem}
+h1{font-size:clamp(1.75rem,6vw,2.6rem);line-height:1.1;margin:0}fieldset{border:0;padding:0;margin:1.5rem 0}legend{font-weight:700;margin-bottom:.6rem}label{display:flex;align-items:center;gap:.7rem;padding:.6rem;border-bottom:1px solid #deebe1}input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:#17614a}input[readonly]{width:100%;padding:.75rem;font:inherit;border:1px solid #668478;border-radius:.4rem}a,button{color:#15523e}button,.subscribe{display:inline-block;background:#15523e;color:white;border:0;border-radius:.4rem;padding:.65rem .9rem;font:inherit;margin:.65rem .35rem 0 0;cursor:pointer}.subscribe{text-decoration:none}small{display:block;margin-top:1rem}
+</style>
+<main>
+<h1>St James school calendar</h1>
+<p>Choose which events to combine into one calendar subscription.</p>
+<fieldset>
+<legend>Include events for</legend>
+<label><input type="checkbox" value="1" checked> Whole school</label>
+<label><input type="checkbox" value="2"> Reception</label>
+<label><input type="checkbox" value="4"> Years 1 &amp; 2</label>
+<label><input type="checkbox" value="8"> Years 3 &amp; 4</label>
+<label><input type="checkbox" value="16"> Years 5 &amp; 6</label>
+</fieldset>
+<section id="result">
+<label for="link">Subscription URL</label>
+<input id="link" readonly>
+<a class="subscribe" id="subscribe">Subscribe in Apple Calendar</a>
+<button id="copy" type="button">Copy link</button>
+<small>To add manually on iPhone, open Calendar → Calendars → Add Calendar → Add Subscription Calendar.</small>
+</section>
+<p id="status" role="status"></p>
+<small>Unofficial calendar based on the <a href="https://www.stjamesacademy.co.uk/events">school’s public events page</a>.</small>
+</main>
+<script>
+const options = [...document.querySelectorAll('input[type=checkbox]')];
+const link = document.querySelector('#link');
+const subscribe = document.querySelector('#subscribe');
+const result = document.querySelector('#result');
+const status = document.querySelector('#status');
+function update() {
+  const mask = options.reduce((total, input) => total + (input.checked ? Number(input.value) : 0), 0);
+  result.hidden = !mask;
+  status.textContent = mask ? '' : 'Select at least one group.';
+  if (!mask) return;
+  link.value = new URL('feeds/' + mask + '.ics', location.href).href;
+  subscribe.href = link.value.replace(/^https?:/, 'webcal:');
+}
+options.forEach(input => input.addEventListener('change', update));
+document.querySelector('#copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(link.value);
+    status.textContent = 'Subscription link copied.';
+  } catch {
+    link.select();
+    status.textContent = 'Copy the selected URL.';
+  }
+});
+update();
+</script>
+</html>
